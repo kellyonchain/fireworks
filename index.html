@@ -26,7 +26,7 @@ const rnd=()=>Math.random()+Math.random()+Math.random()-1.5;
 function box(x,y,w,h,f){g.beginPath();g.roundRect(x,y,w,h,10);if(f){g.fillStyle=f;g.fill()}g.strokeStyle='#1d2740';g.lineWidth=2;g.stroke()}
 function frame(now){
  start=start||now;const k=Math.min((now-start)/D,1),x=k*rows.length,h=Math.min(Math.floor(x),rows.length-1),part=Math.min(x-h,1);
- const max=Math.max(...rows.flatMap(r=>r.slice(1))),step=now-last>33;if(step)last=now;
+ const all=rows.flatMap(r=>r.slice(1)).sort((a,b)=>a-b),max=all[Math.floor(all.length*.95)]||1,step=now-last>33;if(step)last=now;
  g.fillStyle='#030815';g.fillRect(0,0,1080,880);box(6,6,1068,868);
  g.textAlign='left';g.fillStyle='#fff';g.font='700 32px system-ui';g.fillText('Hyperliquid trades',50,70);
  g.font='22px system-ui';g.fillStyle='#9aa3b8';g.fillText('Time (UTC): '+rows[h][0],50,110);
@@ -36,10 +36,10 @@ function frame(now){
   if(step){
    l.globalCompositeOperation='destination-out';l.fillStyle='rgba(0,0,0,.14)';l.fillRect(0,0,338,314);
    l.globalCompositeOperation='lighter';
-   const s=Math.sqrt(rows[h][j+1]/max),grow=Math.min(1,.35+(now-start)/8000),n=k<1?Math.ceil(s*s*240+s*8):0;
+   const s=Math.min(1,(rows[h][j+1]/max)**.35),grow=Math.min(1,.35+(now-start)/8000),n=k<1&&s>0?Math.ceil(s*s*520+s*40):0;
    for(let i=0;i<n;i++){
     const a=arms[j][Math.random()*40|0],core=Math.random()<.35,r=a.r*s*grow;
-    const px=169+(core?rnd()*55*s:Math.cos(a.a)*r*1.15+rnd()*22*s),py=160+(core?rnd()*40*s:Math.sin(a.a)*r*.85+rnd()*22*s),z=2+Math.random()*3;
+    const px=169+(core?rnd()*55*s:Math.cos(a.a)*r*1.15+rnd()*22*s),py=160+(core?rnd()*40*s:Math.sin(a.a)*r*.85+rnd()*22*s),z=3+Math.random()*4;
     l.fillStyle=`hsla(${hue},${j===1?10:100}%,${core?70:55}%,.6)`;l.fillRect(px,py,z,z)}
   }
   box(X,Y,338,314,'#050b1a');g.drawImage(L,X,Y);
