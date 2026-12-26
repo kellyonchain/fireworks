@@ -13,7 +13,7 @@ textarea{width:94%;height:90px;background:#111;color:#fff;border:1px solid #444}
 button{font:inherit;padding:10px 18px;margin:6px}
 </style></head><body><main>
 <canvas id="c" width="1080" height="880" aria-label="Six chains shown as particle clouds with transaction counts"></canvas>
-<button id="go">Replay</button>
+<button id="go">Replay</button><button id="rec">Download video</button>
 <p id="err">Loading from Hyperliquid...</p><p id="tot"></p>
 </main><script>
 const $=i=>document.getElementById(i),g=$('c').getContext('2d'),D=60000;
@@ -69,5 +69,15 @@ async function load(){
  }catch(e){$('err').textContent='Could not load real data: '+e.message+'. Reload to try again.'}
 }
 $('go').onclick=()=>{if(rows.length){scrollTo(0,0);play()}};
+$('rec').onclick=()=>{
+ if(!rows.length)return;
+ if(!window.MediaRecorder){$('err').textContent='This browser cannot record. Open in Chrome.';return}
+ const type=['video/mp4;codecs=avc1','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+ const m=new MediaRecorder($('c').captureStream(30),{mimeType:type,videoBitsPerSecond:12000000}),parts=[];
+ m.ondataavailable=e=>parts.push(e.data);
+ m.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type}));a.download='fireworks.'+(type.includes('mp4')?'mp4':'webm');a.click();$('rec').disabled=$('go').disabled=false;$('err').textContent='Saved to Downloads.'};
+ $('rec').disabled=$('go').disabled=true;$('err').textContent='Recording. Keep this screen open for 60 seconds.';
+ play();m.start();setTimeout(()=>m.stop(),D+1000);
+};
 load();
 </script></body></html>
